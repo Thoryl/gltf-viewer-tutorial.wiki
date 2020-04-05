@@ -35,6 +35,16 @@ void main()
 *** 
 
 > **/!\ OpenGL reads the coordinates of texture with an y coordinate reversed => The green color pointing downwards. That can be seen in the _Testing model_ [NormalTangentMirrorTest](https://github.com/KhronosGroup/glTF-Sample-Models/blob/master/2.0/NormalTangentMirrorTest/README.md).**
+
+### Tangent space
+
+The computation of the normal from the texture (per-fragment normal) is relative to the fact that the texture is facing Z axis (positive).
+When the orientation change, the calculation of the light will fail. We need to use the Tangent space which replace the computation as if the surface was facing in the positive direction of the Z axis. 
+
+For that we need to compute a new matrix called TBN (Tangent, Bitangent, normal) matrix. Tangent space is a local space for the primitive. 
+
+We can compute Tangent and Bitangent from a calculation. In the GLTF specification, we can get the Tangent vector so we don't need to compute it (maybe? what do we do when there is no tangent ?)
+
 # Material Normal texture 
 
 **material.normalTexture**
@@ -42,6 +52,7 @@ A tangent space normal map. The texture contains RGB components in linear space.
 
 _Client implementations should normalize the normal vectors before using them in lighting equations._
 
+(i.e `vec3 normal = normalize(rgb_normal * 2.0 - 1.0)`)
 Type: object
 **Required: No**
 
